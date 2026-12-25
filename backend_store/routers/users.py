@@ -48,6 +48,7 @@ def login(user: UserLogin):
         payload = {
             "id": db_user["id"],
             "email": db_user["email"],
+            "role": db_user["role"],
             "exp": datetime.utcnow() + timedelta(hours=2)
         }
         token = jwt.encode(payload, SECRET_KEY, algorithm="HS256")
@@ -57,6 +58,4 @@ def login(user: UserLogin):
 
 @router.get("/profile")
 def profile(user = Depends(get_current_user)):
-    if not user:
-        return {"message": "التوكن غلط أو منتهي"}
     return {"message": "التوكن صح", "user": user}

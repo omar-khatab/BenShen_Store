@@ -1,8 +1,14 @@
 import psycopg
 from psycopg.rows import dict_row
+import os
+from dotenv import load_dotenv
 
 # دي بيانات الاتصال بتاعتك، غير الباسورد لو عندك باسورد مختلف
-DB_URL = "postgresql://postgres:1234@localhost:5432/store_db"
+load_dotenv()
+
+DB_URL = os.getenv("DATABASE_URL")
+if not DB_URL:
+    raise RuntimeError("DATABASE_URL is missing from .env")
 
 def get_db():
     # dict_row دي عشان النتيجة ترجع على شكل dict زي الليستة بتاعتنا
@@ -26,9 +32,11 @@ def init_db():
             id SERIAL PRIMARY KEY,
             name TEXT NOT NULL,
             email TEXT UNIQUE NOT NULL,
-            password TEXT NOT NULL
+            password TEXT NOT NULL,
+            user_role TEXT NOT NULL DEFAULT 'customer'
         )
     """)
+
     # جدول السلة - جديد
     # ده السلة المؤقتة، بتتفضى بعد الشراء
     cur.execute("""

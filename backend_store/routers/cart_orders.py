@@ -6,8 +6,6 @@ router = APIRouter()
 
 @router.post("/cart")
 def add_to_cart(product_id: int, quantity: int = 1, user = Depends(get_current_user)):
-    if not user:
-        return {"message": "التوكن غلط، سجل دخول الأول"}
     conn = get_db()
     cur = conn.cursor()
     cur.execute(
@@ -21,8 +19,6 @@ def add_to_cart(product_id: int, quantity: int = 1, user = Depends(get_current_u
 
 @router.get("/cart")
 def get_cart(user = Depends(get_current_user)):
-    if not user:
-        return {"message": "التوكن غلط، سجل دخول الأول"}
     conn = get_db()
     cur = conn.cursor()
     cur.execute("""
@@ -38,8 +34,6 @@ def get_cart(user = Depends(get_current_user)):
 
 @router.delete("/cart/{cart_id}")
 def delete_from_cart(cart_id: int, user = Depends(get_current_user)):
-    if not user:
-        return {"message": "التوكن غلط"}
     conn = get_db()
     cur = conn.cursor()
     cur.execute("DELETE FROM cart WHERE id = %s AND user_id = %s RETURNING *", (cart_id, user["id"]))
@@ -52,8 +46,6 @@ def delete_from_cart(cart_id: int, user = Depends(get_current_user)):
 
 @router.post("/orders")
 def create_order(user = Depends(get_current_user)):
-    if not user:
-        return {"message": "التوكن غلط"}
     conn = get_db()
     cur = conn.cursor()
     cur.execute("""
@@ -84,8 +76,6 @@ def create_order(user = Depends(get_current_user)):
 
 @router.get("/orders")
 def get_my_orders(user = Depends(get_current_user)):
-    if not user:
-        return {"message": "التوكن غلط"}
     conn = get_db()
     cur = conn.cursor()
     cur.execute("SELECT * FROM orders WHERE user_id = %s ORDER BY id DESC", (user["id"],))

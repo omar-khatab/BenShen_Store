@@ -1,5 +1,6 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
+from auth import require_admin
 from database import get_db
 
 router = APIRouter()
@@ -46,7 +47,7 @@ def get_one_product(product_id: int):
     return {"message": "المنتج مش موجود"}
 
 @router.post("/products")
-def add_product(product: Product):
+def add_product(product: Product, admin=Depends(require_admin)):
     conn = get_db()
     cur = conn.cursor()
     cur.execute("INSERT INTO products (name, price) VALUES (%s, %s) RETURNING *", (product.name, product.price))
@@ -56,7 +57,7 @@ def add_product(product: Product):
     return new_product
 
 @router.put("/products/{product_id}")
-def update_product(product_id: int, product: Product):
+def update_product(product_id: int, product: Product, admin=Depends(require_admin)):
     conn = get_db()
     cur = conn.cursor()
     cur.execute("UPDATE products SET name = %s, price = %s WHERE id = %s RETURNING *", (product.name, product.price, product_id))
@@ -68,7 +69,7 @@ def update_product(product_id: int, product: Product):
     return {"message": "المنتج مش موجود"}
 
 @router.delete("/products/{product_id}")
-def delete_product(product_id: int):
+def delete_product(product_id: int, admin=Depends(require_admin)):
     conn = get_db()
     cur = conn.cursor()
     cur.execute("DELETE FROM products WHERE id = %s RETURNING *", (product_id,))
